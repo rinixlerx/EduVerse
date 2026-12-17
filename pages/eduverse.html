@@ -54,7 +54,7 @@ body.touchdev #vtoggle.has{display:block}
 #frame.s48{position:absolute;left:0;top:0;transform-origin:0 0}
 .side48{position:absolute;top:0;bottom:0;inline-size:33.333%;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(14px) brightness(.8);backdrop-filter:blur(14px) brightness(.8)}
 #sideL{left:0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-#sideR{right:0;-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
+#sideR{display:none!important;right:0;-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
 #devmini{color:var(--muted);font-size:.85rem;font-weight:700;white-space:nowrap}
 @media (max-width:640px){#bar b{display:none} #devmini{display:none}}
 body.d-phone header{padding:24px 14px 10px} body.d-phone .grid{gap:14px;padding:12px} body.d-phone .thumb{block-size:110px} body.d-phone .thumb span{font-size:60px}
@@ -169,7 +169,7 @@ const EDU=window.EDU=(()=>{
   const legacy=()=>{try{return !!cur&&localStorage.getItem(LK)===cur}catch(e){return false}};
   // ---- lien avec les jeux (appelé depuis l'intérieur du jeu) ----
   const CFG={
-    gta:{ns:1,fb:['gdwAccounts'],css:'#pseudo-box .pb-line,#pm-pw,#pm-pwrow,#pm-pwdel,#pm-pseudo,#pm-pseudorow{display:none!important}',banner:'pseudo-box'},
+    gta:{ns:1,fb:['gdwAccounts'],own:['gdwCheat','gdwAdmin'],css:'#pseudo-box .pb-line,#pm-pw,#pm-pwrow,#pm-pwdel,#pm-pseudo,#pm-pseudorow{display:none!important}',banner:'pseudo-box'},
     obstacles:{ns:1,fb:['course3d-players','course3d-board'],css:'#who,#players,#nameMsg{display:none!important}',banner:'who'},
     taxi:{ns:1,fb:[]},
     sciences:{ns:1,fb:[]},
@@ -186,13 +186,13 @@ const EDU=window.EDU=(()=>{
     window.EDU_USER={name:U.name,id:U.id};
     try{
       var S=Storage.prototype,g0=S.getItem,s0=S.setItem,r0=S.removeItem,k0=S.key,LD=Object.getOwnPropertyDescriptor(S,'length'),L=window.localStorage;
-      var pre=P.prefix(),leg=P.legacy();
+      var pre=P.prefix(),leg=P.legacy(),own=c.own||[];
       var watch=function(k,v,o){try{P.stored(c.g,k,v,o)}catch(e){}};
       if(c.ns){
-        S.getItem=function(k){if(this!==L)return g0.call(this,k);k=String(k);var f=P.force(c.g,k);if(f!=null)return f;var v=g0.call(this,pre+k);if(v===null&&(leg||c.fb.indexOf(k)>=0))v=g0.call(this,k);return P.read(c.g,k,v)};
-        S.setItem=function(k,v){if(this!==L)return s0.call(this,k,v);k=String(k);v=String(v);var o=g0.call(this,pre+k);if(o===null&&(leg||c.fb.indexOf(k)>=0))o=g0.call(this,k);s0.call(this,pre+k,v);watch(k,v,o)};
+        S.getItem=function(k){if(this!==L)return g0.call(this,k);k=String(k);var f=P.force(c.g,k);if(f!=null)return f;var v=g0.call(this,pre+k);if(v===null&&own.indexOf(k)<0&&(leg||c.fb.indexOf(k)>=0))v=g0.call(this,k);return P.read(c.g,k,v)};
+        S.setItem=function(k,v){if(this!==L)return s0.call(this,k,v);k=String(k);v=String(v);var o=g0.call(this,pre+k);if(o===null&&own.indexOf(k)<0&&(leg||c.fb.indexOf(k)>=0))o=g0.call(this,k);s0.call(this,pre+k,v);watch(k,v,o)};
         S.removeItem=function(k){if(this!==L)return r0.call(this,k);r0.call(this,pre+String(k))};
-        var keys=function(){var o=[],seen={},n=LD.get.call(L),i,k;for(i=0;i<n;i++){k=k0.call(L,i);if(k&&k.indexOf(pre)===0){k=k.slice(pre.length);if(!seen[k]){seen[k]=1;o.push(k)}}}if(leg)for(i=0;i<n;i++){k=k0.call(L,i);if(k&&k.indexOf('edu:')!==0&&k.indexOf('eduV.')!==0&&!seen[k]){seen[k]=1;o.push(k)}}return o};
+        var keys=function(){var o=[],seen={},n=LD.get.call(L),i,k;for(i=0;i<n;i++){k=k0.call(L,i);if(k&&k.indexOf(pre)===0){k=k.slice(pre.length);if(!seen[k]){seen[k]=1;o.push(k)}}}if(leg)for(i=0;i<n;i++){k=k0.call(L,i);if(k&&k.indexOf('edu:')!==0&&k.indexOf('eduV.')!==0&&own.indexOf(k)<0&&!seen[k]){seen[k]=1;o.push(k)}}return o};
         S.key=function(i){if(this!==L)return k0.call(this,i);var a=keys();return i<a.length?a[i]:null};
         Object.defineProperty(S,'length',{configurable:true,enumerable:true,get:function(){return this===L?keys().length:LD.get.call(this)}});
       }else{
