@@ -49,12 +49,7 @@ body.vpad-on #vpad.has{display:block}
 body.touchdev #vtoggle.has{display:block}
 @media (max-height:430px){#vring{width:112px;height:112px} #vknob{width:52px;height:52px;left:44px;bottom:44px} .vb{width:56px;height:56px;font-size:20px} #vbtns{gap:7px}}
 #frame{display:block;border:0;inline-size:100%;block-size:100%;background:#000}
-/* Jeu en 48/9 sur tous les écrans : image étirée à la taille de l'écran, côtés gauche et droit floutés */
 #stage{overflow:hidden}
-#frame.s48{position:absolute;left:0;top:0;transform-origin:0 0}
-.side48{position:absolute;top:0;bottom:0;inline-size:33.333%;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(14px) brightness(.8);backdrop-filter:blur(14px) brightness(.8)}
-#sideL{left:0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-#sideR{display:none!important;right:0;-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
 #devmini{color:var(--muted);font-size:.85rem;font-weight:700;white-space:nowrap}
 @media (max-width:640px){#bar b{display:none} #devmini{display:none}}
 body.d-phone header{padding:24px 14px 10px} body.d-phone .grid{gap:14px;padding:12px} body.d-phone .thumb{block-size:110px} body.d-phone .thumb span{font-size:60px}
@@ -130,7 +125,7 @@ body.d-tv .play:focus,body.d-tv button:focus{outline:4px solid #22e4ff;outline-o
 <footer>Astuce : appuie sur « ⛶ Plein écran » pour mieux jouer, et « ← Menu » pour changer de jeu.</footer>
 <div id="player"><div id="bar"><button id="back">← Menu</button><b id="ptitle"></b><span id="ptsmini"></span><span id="devmini"></span><button id="full">⛶ Plein écran</button></div>
 <div id="stagewrap"><div id="stage"><iframe id="frame" title="Jeu" allow="fullscreen; autoplay; gamepad"></iframe>
-<div class="side48" id="sideL" aria-hidden="true"></div><div class="side48" id="sideR" aria-hidden="true"></div><div id="vpad" aria-hidden="true"><div id="vjoy"><div id="vring"></div><div id="vknob"></div></div><div id="vbtns"></div><div id="vtop"></div></div>
+<div id="vpad" aria-hidden="true"><div id="vjoy"><div id="vring"></div><div id="vknob"></div></div><div id="vbtns"></div><div id="vtop"></div></div>
 <button id="vtoggle" type="button" title="Afficher / masquer les commandes tactiles">🎮</button></div></div><div id="loading">Chargement du jeu…</div></div><div id="edutoast" role="status"></div>
 </div>
 <script>
@@ -404,19 +399,8 @@ const VPad=(()=>{
   return {setGame(id){releaseAll();game=id;prof=enabled?(P[id]||null):null;build();refresh();}};
 })();
 
-// ===== Jeu en 48/9 sur tous les appareils (même ordinateur) =====
-// Le jeu est calculé comme sur un écran 48/9, puis étiré pour remplir l'écran ; le tiers gauche et le tiers droit sont floutés.
-const S48=(()=>{
-  const st=document.getElementById('stage');frame.classList.add('s48');
-  function fit(){const W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
-    const gw=Math.round(H*48/9);
-    frame.style.width=gw+'px';frame.style.height=H+'px';
-    frame.style.transform='scaleX('+(W/gw)+')';}
-  if('ResizeObserver' in window)new ResizeObserver(fit).observe(st);
-  addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
-  document.addEventListener('fullscreenchange',()=>setTimeout(fit,60));
-  return {fit};
-})();
+// ===== Taille du jeu : le jeu remplit tout l'écran, sans être étiré (chaque jeu s'adapte tout seul à l'écran détecté) =====
+const S48={fit(){frame.style.width='';frame.style.height='';frame.style.transform='';}};
 
 document.getElementById('back').addEventListener('click',()=>{EDU.leave();VPad.setGame(null);frame.srcdoc='';frame.removeAttribute('srcdoc');player.classList.remove('on');if(document.fullscreenElement)document.exitFullscreen();});
 if(!('DecompressionStream' in window))document.querySelector('header p').insertAdjacentHTML('afterend','<p style="color:#ff9d2e">⚠️ Mets à jour ton navigateur (iPhone : iOS 16.4 ou plus) pour lancer les jeux.</p>');
